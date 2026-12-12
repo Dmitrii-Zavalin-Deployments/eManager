@@ -8,6 +8,18 @@
     <link rel="stylesheet" href="style.css">
     <!-- Optional Markdown renderer (falls back to safe text formatting in chat.js if offline/blocked) -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        #llm-tuners-wrapper.tuners-locked-by-module {
+            opacity: 0.52;
+            border: 1px dashed #94a3b8;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            background: rgba(148, 163, 184, 0.08);
+            pointer-events: none;
+            user-select: none;
+        }
+    </style>
 </head>
 <body>
     <div class="wrapper">
@@ -133,7 +145,7 @@
                         </div>
 
                         <!-- Tuner 2: Max Response Tokens -->
-                        <div class="tuner-group">
+                        <div class="tuner-group" style="margin-bottom: 0;">
                             <div class="tuner-label-row">
                                 <span>📏 Max Subroutine Tokens: <strong id="val-tokens">256</strong></span>
                             </div>
@@ -156,7 +168,7 @@
                     <div class="tuner-group" style="margin-bottom: 0; padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.08);">
                         <div style="font-size: 0.9em;">
                             <label style="cursor: pointer; display: flex; align-items: flex-start; gap: 8px;">
-                                <input type="checkbox" id="toggle-strict-js-tuners" checked style="margin-top: 3px;">
+                                <input type="checkbox" id="toggle-strict-js-tuners" checked onchange="syncLogicOverridesUI()" style="margin-top: 3px;">
                                 <span style="color: #0b3d75; font-weight: 600;">🔒 Allow Logic Module Overrides: Permit active JS module to set step-level temperature and token limits automatically.</span>
                             </label>
                         </div>
@@ -174,6 +186,20 @@
 
     <!-- Script Controllers -->
     <script>
+    function syncLogicOverridesUI() {
+        const overridesCheckbox = document.getElementById('toggle-strict-js-tuners');
+        const wrapper = document.getElementById('llm-tuners-wrapper');
+        if (!overridesCheckbox || !wrapper) return;
+
+        const locked = Boolean(overridesCheckbox.checked);
+        wrapper.classList.toggle('tuners-locked-by-module', locked);
+
+        const controls = wrapper.querySelectorAll('input, button, select');
+        controls.forEach((el) => {
+            el.disabled = locked;
+        });
+    }
+
     function toggleTempLimit(checkbox) {
         const slider = document.getElementById('slider-temp');
         const valDisplay = document.getElementById('val-temp');
@@ -264,6 +290,14 @@
         if (valTokens) {
             valTokens.innerText = "256";
         }
+
+        syncLogicOverridesUI();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncLogicOverridesUI);
+    } else {
+        syncLogicOverridesUI();
     }
     </script>
 
