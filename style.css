@@ -263,9 +263,9 @@ textarea#chat-input:disabled {
     padding: 16px; 
     font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; 
     flex: 1;
-    height: 250px;
-    min-height: 250px;
-    max-height: 250px;
+    height: 375px;
+    min-height: 375px;
+    max-height: 375px;
     overflow-y: auto; 
     border-radius: 8px; 
     font-size: 12.5px; 
