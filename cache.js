@@ -1,10 +1,10 @@
-import { logTerm } from './logger.js';
+import { logTerm } from "./logger.js";
 
 console.log("[Module Loaded] cache.js | Functions: purgeStorageOnly, wipeWebGPUCache");
 
 export async function purgeStorageOnly() {
     logTerm("🧹 [cache.js -> purgeStorageOnly] Executing automatic pre-boot storage cleanup...");
-    
+
     // 1. Clear LocalStorage and SessionStorage
     try {
         localStorage.clear();
@@ -16,9 +16,9 @@ export async function purgeStorageOnly() {
 
     // 2. Clear Cache Storage
     try {
-        if ('caches' in window) {
+        if ("caches" in window) {
             const cacheKeys = await caches.keys();
-            for (let key of cacheKeys) {
+            for (const key of cacheKeys) {
                 await caches.delete(key);
                 logTerm(`🗑️ Deleted CacheStorage entry: ${key}`);
             }
@@ -31,7 +31,7 @@ export async function purgeStorageOnly() {
     try {
         if (window.indexedDB && indexedDB.databases) {
             const dbs = await indexedDB.databases();
-            for (let db of dbs) {
+            for (const db of dbs) {
                 if (db.name) {
                     indexedDB.deleteDatabase(db.name);
                     logTerm(`🗑️ Deleted IndexedDB database: ${db.name}`);
@@ -52,14 +52,14 @@ export async function purgeStorageOnly() {
 
 export async function wipeWebGPUCache() {
     // Lock down input field and send button immediately
-    const inputField = document.getElementById('chat-input');
-    const sendBtn = document.getElementById('send-btn');
-    const engineBadge = document.getElementById('engine-status-badge');
-    const ragBadge = document.getElementById('rag-status');
+    const inputField = document.getElementById("chat-input");
+    const sendBtn = document.getElementById("send-btn");
+    const engineBadge = document.getElementById("engine-status-badge");
+    const moduleBadge = document.getElementById("module-status");
 
     if (inputField) {
         inputField.disabled = true;
-        inputField.placeholder = "Clearing application cache & restarting Rob AI...";
+        inputField.placeholder = "Clearing application cache & restarting eManager...";
     }
     if (sendBtn) {
         sendBtn.disabled = true;
@@ -68,9 +68,9 @@ export async function wipeWebGPUCache() {
         engineBadge.className = "status-badge error";
         engineBadge.innerText = "🧹 Purging Storage...";
     }
-    if (ragBadge) {
-        ragBadge.className = "status-badge error";
-        ragBadge.innerText = "🧹 Purging Storage...";
+    if (moduleBadge) {
+        moduleBadge.className = "status-badge error";
+        moduleBadge.innerText = "🧹 Purging Storage...";
     }
 
     logTerm("🧹 [cache.js -> wipeWebGPUCache] User initiated storage purge. Locking UI...");

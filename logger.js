@@ -7,7 +7,7 @@ export function logTerm(message) {
         term.innerText += `\n[${timestamp}] ${message}`;
         term.scrollTop = term.scrollHeight;
     }
-    console.log(`[Rob Terminal] ${message}`);
+    console.log(`[eManager Terminal] ${message}`);
 }
 
 export function getBasePath() {

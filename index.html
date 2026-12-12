@@ -6,7 +6,7 @@
     <meta name="description" content="eManager — Autonomous AI Agent and deterministic JavaScript workflow orchestrator powered by local WebGPU Qwen2-0.5B for Dmitrii Zavalin’s Aerospace & IT Projects.">
     <title>eManager — Agent Personnel Specification</title>
     <link rel="stylesheet" href="style.css">
-    <!-- Marked.js for dynamic Markdown and code block rendering in chat -->
+    <!-- Optional Markdown renderer (falls back to safe text formatting in chat.js if offline/blocked) -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 <body>
@@ -77,7 +77,7 @@
                     </div>
                     
                     <div id="chat-history">
-                        <div class="chat-msg chat-rob">eManager: Initializing autonomous orchestration engine... Please wait.</div>
+                        <div class="chat-msg chat-rob"><b>eManager:</b> Initializing autonomous orchestration engine... Please wait.</div>
                     </div>
 
                     <!-- INPUT SECTION -->
@@ -101,7 +101,7 @@
                         <span id="module-status" class="status-badge">Loading Logic Module...</span>
                     </div>
                     <div style="margin-top: 14px;">
-                        <button class="btn btn-danger" style="width: 100%;" onclick="wipeWebGPUCache()">🧹 Clear Application Cache & Restart eManager</button>
+                        <button class="btn btn-danger" style="width: 100%;" onclick="wipeWebGPUCache()">🧹 Clear Application Cache &amp; Restart eManager</button>
                     </div>
                 </div>
 
@@ -178,16 +178,21 @@
         const slider = document.getElementById('slider-temp');
         const valDisplay = document.getElementById('val-temp');
         const descDisplay = document.getElementById('temp-desc');
-        
+        if (!slider) return;
+
         if (checkbox.checked) {
             slider.max = "5.0";
             slider.step = "0.1";
-            descDisplay.innerText = "⚡ Extreme Mode Active (0.0 to 5.0): High entropy mode. Values above 2.0 generate stochastic noise and gibberish.";
+            if (descDisplay) {
+                descDisplay.innerText = "⚡ Extreme Mode Active (0.0 to 5.0): High entropy mode. Values above 2.0 generate stochastic noise and gibberish.";
+            }
         } else {
             slider.max = "1.0";
             slider.step = "0.05";
-            descDisplay.innerText = "Default sampling entropy for neural subroutines (0.00 recommended for deterministic classification; JS modules may override per step).";
-            
+            if (descDisplay) {
+                descDisplay.innerText = "Default sampling entropy for neural subroutines (0.00 recommended for deterministic classification; JS modules may override per step).";
+            }
+
             if (parseFloat(slider.value) > 1.0) {
                 slider.value = "1.0";
                 if (valDisplay) valDisplay.innerText = "1.00";
@@ -199,37 +204,66 @@
         const slider = document.getElementById('slider-tokens');
         const valDisplay = document.getElementById('val-tokens');
         const descDisplay = document.getElementById('tokens-desc');
-        
+        if (!slider) return;
+
         if (checkbox.checked) {
             slider.min = "0";
             slider.max = "32768";
             slider.step = "64";
-            descDisplay.innerText = "⚡ Extreme Mode Active (0 to 32,768 tokens): Native Qwen2 capacity. High VRAM required for large outputs.";
+            if (descDisplay) {
+                descDisplay.innerText = "⚡ Extreme Mode Active (0 to 32,768 tokens): Native Qwen2 capacity. High VRAM required for large outputs.";
+            }
         } else {
             slider.min = "1";
             slider.max = "2048";
             slider.step = "32";
-            descDisplay.innerText = "Caps token length per neural subroutine call (Standard range: 1 to 2048 tokens).";
-            
-            if (parseInt(slider.value) > 2048) {
+            if (descDisplay) {
+                descDisplay.innerText = "Caps token length per neural subroutine call (Standard range: 1 to 2048 tokens).";
+            }
+
+            const currentVal = parseInt(slider.value, 10);
+            if (currentVal > 2048) {
                 slider.value = "2048";
                 if (valDisplay) valDisplay.innerText = "2048";
+            } else if (currentVal < 1) {
+                slider.value = "1";
+                if (valDisplay) valDisplay.innerText = "1";
             }
         }
     }
 
     function resetEngineTuners() {
-        document.getElementById('toggle-extreme-temp').checked = false;
-        toggleTempLimit(document.getElementById('toggle-extreme-temp'));
-        document.getElementById('toggle-extreme-tokens').checked = false;
-        toggleTokenLimit(document.getElementById('toggle-extreme-tokens'));
-        document.getElementById('toggle-strict-js-tuners').checked = true;
+        const extTemp = document.getElementById('toggle-extreme-temp');
+        const extTokens = document.getElementById('toggle-extreme-tokens');
+        const overrides = document.getElementById('toggle-strict-js-tuners');
+        const sliderTemp = document.getElementById('slider-temp');
+        const valTemp = document.getElementById('val-temp');
+        const sliderTokens = document.getElementById('slider-tokens');
+        const valTokens = document.getElementById('val-tokens');
 
-        document.getElementById('slider-temp').value = "0.0";
-        document.getElementById('val-temp').innerText = "0.00";
-
-        document.getElementById('slider-tokens').value = "256";
-        document.getElementById('val-tokens').innerText = "256";
+        if (extTemp) {
+            extTemp.checked = false;
+            toggleTempLimit(extTemp);
+        }
+        if (extTokens) {
+            extTokens.checked = false;
+            toggleTokenLimit(extTokens);
+        }
+        if (overrides) {
+            overrides.checked = true;
+        }
+        if (sliderTemp) {
+            sliderTemp.value = "0.0";
+        }
+        if (valTemp) {
+            valTemp.innerText = "0.00";
+        }
+        if (sliderTokens) {
+            sliderTokens.value = "256";
+        }
+        if (valTokens) {
+            valTokens.innerText = "256";
+        }
     }
     </script>
 

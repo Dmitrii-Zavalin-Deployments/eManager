@@ -1,4 +1,4 @@
-name: Deploy Rob Engine to GitHub Pages
+name: Deploy eManager to GitHub Pages
 
 on:
   # Automatically run on every push to the main branch
@@ -28,8 +28,8 @@ jobs:
       # =========================================================================
       # 1. CHECKOUT REPOSITORY
       # -------------------------------------------------------------------------
-      # Checks out repository files (including binary model shards in vendor/
-      # stored directly in standard Git) into the build workspace.
+      # Checks out repository files (including algorithms/, runtime modules, and
+      # binary model shards in vendor/) into the build workspace.
       # =========================================================================
       - name: 🗂️ Checkout Repository
         uses: actions/checkout@v4
@@ -48,19 +48,19 @@ jobs:
       # =========================================================================
       # 3. UPLOAD STATIC WEBSITE ARTIFACT
       # -------------------------------------------------------------------------
-      # Bundles the repository files—including the binary model shards and
-      # WASM assets inside `vendor/`—into a deployment package.
+      # Bundles the repository files—including `algorithms/` and the binary model
+      # shards and WASM assets inside `vendor/`—into a deployment package.
       # =========================================================================
       - name: 📦 Bundle & Upload Web Assets
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'  # Uploads the entire root directory including vendor/ assets
+          path: '.'  # Uploads the entire root directory including algorithms/ and vendor/
 
       # =========================================================================
       # 4. PUBLISH TO GITHUB PAGES CDN
       # -------------------------------------------------------------------------
       # Pushes the generated artifact directly to the live GitHub Pages host.
-      # Your browser will receive the binary files over standard HTTPS.
+      # Your browser will receive the files over standard HTTPS.
       # =========================================================================
       - name: 🚀 Deploy Live to GitHub Pages
         id: deployment
