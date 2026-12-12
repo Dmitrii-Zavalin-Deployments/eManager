@@ -73,5 +73,5 @@ eManager/
 
 ## 📜 Licenses & Attribution
 
-* **Codebase:** This project's source code is open-source and licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See the [LICENSE](https://www.google.com/search?q=https://github.com/Dmitrii-Zavalin-Deployments/eManager/blob/main/LICENSE) file for full details.
-* **Vendor Dependencies (`vendor/`):** Third-party software modules, WebAssembly binaries, and pre-quantized model weights (`@mlc-ai/web-llm` and `Qwen2-0.5B-Instruct`) bundled within the `vendor/` directory are distributed under the **Apache License 2.0**. For complete vendor component details, see the [vendor/README.md](https://www.google.com/search?q=https://github.com/Dmitrii-Zavalin-Deployments/eManager/blob/main/vendor/README.md).
+* **Codebase:** This project's source code is open-source and licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)**. See the [LICENSE](https://github.com/Dmitrii-Zavalin-Deployments/eManager/blob/main/LICENSE) file for full details.
+* **Vendor Dependencies (`vendor/`):** Third-party software modules, WebAssembly binaries, and pre-quantized model weights (`@mlc-ai/web-llm` and `Qwen2-0.5B-Instruct`) bundled within the `vendor/` directory are distributed under the **Apache License 2.0**. For complete vendor component details, see the [vendor/README.md](https://github.com/Dmitrii-Zavalin-Deployments/eManager/blob/main/vendor/README.md).
