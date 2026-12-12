@@ -19,12 +19,14 @@ import { recordInput } from "../input_recorder.js";
 // import { filterLines, computeMetrics } from "./filters.js";
 // import { formatFinalReport } from "./formatters.js";
 
+import { analyzeTextMetrics } from "./text_metrics.js";
+
 export const cartridgeMeta = {
-  id: "default_orchestrator",
-  name: "Default Algorithmic Cartridge Orchestrator",
-  version: "0.1.0",
+  id: "metrics_and_intent_cartridge",
+  name: "Text Metrics & Intent Cartridge",
+  version: "0.2.0",
   description:
-    "Template orchestrator assembling deterministic JS helpers and selective Qwen2-0.5B subroutines.",
+    "Computes deterministic JS text/numeric stats first, then asks Qwen2-0.5B for a concise intent tag.",
 };
 
 /**
@@ -43,47 +45,54 @@ export async function runCartridge(rawQuery, runtime = {}) {
 
   // Step 1: Record and normalize the user query string via input_recorder.js
   const query = recordInput(rawQuery, { cartridge: cartridgeMeta.id });
-  log(`Orchestrator [${cartridgeMeta.name}] received query (${query.length} chars).`);
+  log(`[${cartridgeMeta.name}] Recorded query (${query.length} chars).`);
 
   if (!query) {
-    return "Please enter a query or data payload before executing the algorithm.";
+    return "No input provided. Enter text or numbers to run the cartridge.";
   }
 
   // Step 2: Deterministic JS pre-processing / routing
   // Put your regexes, numeric thresholds, array filters, state checks, and
   // helper calls from other `algorithms/*.js` files here before calling Qwen2-0.5B.
-  const lineCount = query.split(/\r?\n/).length;
-  log(`Deterministic pre-check complete: ${lineCount} line(s) in input.`);
+  const metrics = analyzeTextMetrics(query);
+  log(
+    `[JS Metrics] words=${metrics.wordCount}, lines=${metrics.lineCount}, numbers=${metrics.numberCount}` +
+      (metrics.numberCount > 0 ? `, sum=${metrics.numberSum}, avg=${metrics.numberAvg}` : "")
+  );
 
   // Step 3: Targeted Qwen2-0.5B subroutine call (if needed)
   // Pass step-level `temperature` / `maxTokens` only when your algorithm needs them;
   // `subroutine_runner.js` will honor them when "Allow Logic Module Overrides" is ON.
-  let modelSummary = "";
+
+  let intentLabel = "N/A (runner unavailable)";
   if (typeof askQwen === "function") {
-    modelSummary = await askQwen(
-      `Analyze the following input concisely and state the primary task or finding:\n\n${query}`,
+    const rawReply = await askQwen(
+      `Classify the user's input into ONE category word or short tag (e.g., Greeting, Telemetry, Question, Command, Note, Other):\n\n"${query}"`,
       {
-        stepName: "primary_analysis",
-        systemPrompt:
-          "You are a concise technical subroutine. Return direct, factual output with no filler.",
+        stepName: "intent_classifier",
+        systemPrompt: "Reply with only the short category label. No punctuation or explanation.",
         temperature: 0.0,
-        maxTokens: 256,
+        maxTokens: 16,
       }
     );
-  } else {
-    log("Warning: runtime.askQwen is not wired; returning deterministic output only.");
+    intentLabel = String(rawReply ?? "").trim() || "Unclassified";
   }
 
   // Step 4: Deterministic JS post-processing & final string assembly
-  const output = [
+  const linesOut = [
     `### ${cartridgeMeta.name} (v${cartridgeMeta.version})`,
     "",
-    `**Input Recorded:** ${query}`,
-    "",
-    `**Subroutine Output:**`,
-    String(modelSummary ?? "").trim() || "_No model output returned._",
-  ].join("\n");
+    `- **Input:** ${query}`,
+    `- **Intent (Qwen2-0.5B):** ${intentLabel}`,
+    `- **JS Stats:** ${metrics.wordCount} words, ${metrics.lineCount} line(s), ${metrics.charCount} chars`,
+  ];
 
-  log("Orchestrator finished assembling final response.");
-  return output;
+  if (metrics.numberCount > 0) {
+    linesOut.push(
+      `- **JS Numbers:** count=${metrics.numberCount}, sum=${metrics.numberSum}, avg=${metrics.numberAvg}`
+    );
+  }
+
+  log(`[${cartridgeMeta.name}] Final output assembled.`);
+  return linesOut.join("\n");
 }
