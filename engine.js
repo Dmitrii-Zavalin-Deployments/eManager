@@ -79,7 +79,7 @@ export async function bootManagerEngine() {
 
     logTerm(`⚡ Initializing local WebGPU engine for model: ${selectedModel}`);
     if (history) {
-        history.innerHTML = `<div class="chat-msg chat-rob"><b>eManager:</b> Initializing local WebGPU engine... Please wait.</div>`;
+        history.innerHTML = `<div class="chat-msg chat-emanager"><b>eManager:</b> Initializing local WebGPU engine... Please wait.</div>`;
         history.scrollTop = history.scrollHeight;
     }
 
@@ -126,7 +126,7 @@ export async function bootManagerEngine() {
         await warmupEngine(engine);
 
         if (history) {
-            history.innerHTML = `<div class="chat-msg chat-rob"><b>eManager:</b> Local Qwen2-0.5B WebGPU engine is ready. Submit a query or payload to execute your algorithm.</div>`;
+            history.innerHTML = `<div class="chat-msg chat-emanager"><b>eManager:</b> Local Qwen2-0.5B WebGPU engine is ready. Submit a query or payload to execute your algorithm.</div>`;
             history.scrollTop = history.scrollHeight;
         }
 
@@ -147,7 +147,7 @@ export async function bootManagerEngine() {
     } catch (err) {
         logTerm(`🔴 CRITICAL WebGPU Error: ${err.message}`);
         if (history) {
-            history.innerHTML += `<div class="chat-msg chat-rob" style="color: #a61c1c;"><b>eManager:</b> WebGPU Error: ${err.message}.</div>`;
+            history.innerHTML += `<div class="chat-msg chat-emanager" style="color: #a61c1c;"><b>eManager:</b> WebGPU Error: ${err.message}.</div>`;
             history.scrollTop = history.scrollHeight;
         }
         if (statusBadge) {

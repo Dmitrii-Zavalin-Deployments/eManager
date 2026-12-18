@@ -65,7 +65,7 @@ export async function sendChatMessage() {
         await bootManagerEngine();
         engine = getEngine();
         if (!engine) {
-            history.innerHTML += `<div class="chat-msg chat-rob" style="color: #a61c1c;"><b>eManager:</b> WebGPU engine is unavailable.</div>`;
+            history.innerHTML += `<div class="chat-msg chat-emanager" style="color: #a61c1c;"><b>eManager:</b> WebGPU engine is unavailable.</div>`;
             history.scrollTop = history.scrollHeight;
             return;
         }
@@ -88,7 +88,7 @@ export async function sendChatMessage() {
     history.scrollTop = history.scrollHeight;
 
     const replyDiv = document.createElement("div");
-    replyDiv.className = "chat-msg chat-rob";
+    replyDiv.className = "chat-msg chat-emanager";
 
     try {
         // Record & normalize user input string before passing to orchestrator

@@ -1,6 +1,6 @@
 # Vendor Dependencies & Third-Party Assets
 
-This directory contains third-party software modules, compiled WebAssembly binaries, and pre-quantized machine learning model weights integrated into the **Rob** client-side AI system. 
+This directory contains third-party software modules, compiled WebAssembly binaries, and pre-quantized machine learning model weights integrated into the client-side AI system. 
 
 These assets have been vendored directly into this repository to ensure high system stability, eliminate runtime external network dependency risks, and avoid high volume/overhead request traffic to upstream original repositories during client-side WebGPU engine initialization.
 
